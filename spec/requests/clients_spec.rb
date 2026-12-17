@@ -11,8 +11,8 @@ RSpec.describe "Clients", type: :request do
       subject
 
       expect(response).to render_template(:index)
-      expect(response.body).to include(first_client.name)
-      expect(response.body).to include(second_client.name)
+      expect(response.body).to include(ERB::Util.html_escape(first_client.name))
+      expect(response.body).to include(ERB::Util.html_escape(second_client.name))
     end
   end
 

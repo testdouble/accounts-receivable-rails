@@ -19,7 +19,7 @@
           <td class="<%= td_css %>"><%= service.price_cents %></td>
           <td class="<%= td_css %>"><%= link_to 'Show', service %></td>
           <td class="<%= td_css %>"><%= link_to 'Edit', edit_service_path(service) %></td>
-          <td class="<%= td_css %>"><%= link_to 'Destroy', service, method: :delete, data: { confirm: 'Are you sure?' } %></td>
+          <td class="<%= td_css %>"><%= button_to 'Destroy', service, method: :delete, form: { data: { turbo_confirm: 'Are you sure?' }, class: 'inline' }, class: 'underline cursor-pointer' %></td>
         <% end %>
       <% end %>
     </tbody>

@@ -24,3 +24,6 @@
 
 .byebug_history
 
+
+# Local secrets
+.env

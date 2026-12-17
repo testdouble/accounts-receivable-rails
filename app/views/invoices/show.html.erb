@@ -1,4 +1,9 @@
 <!-- This example requires Tailwind CSS v2.0+ -->
+<% if @rate_notice %>
+  <div role="alert" class="mb-4 rounded-md bg-red-50 p-4 text-sm font-medium text-red-700">
+    <%= @rate_notice %>
+  </div>
+<% end %>
 <div class="bg-white shadow overflow-hidden sm:rounded-lg">
   <div class="px-4 py-5 sm:px-6">
     <h3 class="text-lg leading-6 font-medium text-gray-900">
@@ -61,9 +66,9 @@
               <tr class="border-t border-gray-300">
                 <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6"><%= line_item.description %></td>
                 <td class="<%= td_css %>"><%= line_item.product.name %></td>
-                <td class="<%= td_css %>"><%= to_money(line_item.price_override_cents || line_item.product.price_cents) %></td>
+                <td class="<%= td_css %>"><%= money(line_item.price_override_cents || line_item.product.price_cents, @currency, @yen_rate) %></td>
                 <td class="<%= td_css %>"><%= line_item.quantity %></td>
-                <td class="<%= td_css %>"><%= to_money((line_item.price_override_cents || line_item.product.price_cents) * line_item.quantity) %></td>
+                <td class="<%= td_css %>"><%= line_total((line_item.price_override_cents || line_item.product.price_cents), line_item.quantity, @currency, @yen_rate) %></td>
               </tr>
             <% end %>
 
@@ -74,9 +79,9 @@
               <tr class="border-t border-gray-300">
                 <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6"><%= line_item.description %></td>
                 <td class="<%= td_css %>"><%= line_item.service.name %></td>
-                <td class="<%= td_css %>"><%= to_money(line_item.price_override_cents || line_item.service.price_cents) %></td>
+                <td class="<%= td_css %>"><%= money(line_item.price_override_cents || line_item.service.price_cents, @currency, @yen_rate) %></td>
                 <td class="<%= td_css %>"><%= line_item.quantity %></td>
-                <td class="<%= td_css %>"><%= to_money((line_item.price_override_cents || line_item.service.price_cents) * line_item.quantity) %></td>
+                <td class="<%= td_css %>"><%= line_total((line_item.price_override_cents || line_item.service.price_cents), line_item.quantity, @currency, @yen_rate) %></td>
               </tr>
             <% end %>
           </tbody>
@@ -84,7 +89,7 @@
             <tr>
               <th scope="row" colspan="4" class="hidden pl-6 pr-3 pt-4 pb-4 text-right text-sm font-semibold text-gray-900 sm:table-cell md:pl-0">Total</th>
               <th scope="row" class="pl-4 pr-3 pt-4 text-left text-sm font-semibold text-gray-900 sm:hidden">Total</th>
-              <td class="pl-3 pt-4 pb-4 text-left text-sm font-semibold text-gray-900 sm:pr-6 md:pr-0 "><%= to_money(@total) %></td>
+              <td class="pl-3 pt-4 pb-4 text-left text-sm font-semibold text-gray-900 sm:pr-6 md:pr-0 "><%= invoice_total(@total, @yen_total, @currency, @yen_rate) %></td>
             </tr>
           </tfoot>
         </table>
@@ -95,5 +100,9 @@
 
 <div class="py-4">
   <%= link_to 'Edit', edit_invoice_path(@invoice), class: btn_css %> |
-  <%= link_to 'Back', invoices_path, class: btn_css %>
+  <%= link_to 'Back', invoices_path, class: btn_css %> |
+  <%= link_to (@currency == "USD" ? "Show in ¥" : "Show in $"), invoice_path(@invoice, currency: @currency == "USD" ? "JPY" : "USD"), class: btn_css %>
+  <% if @currency == "JPY" %>
+    <p class="mt-2 text-sm text-gray-500">Rate: 1 USD = <%= number_with_precision(@yen_rate, precision: 2, strip_insignificant_zeros: true) %>¥</p>
+  <% end %>
 </div>

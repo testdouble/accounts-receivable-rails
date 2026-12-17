@@ -19,7 +19,7 @@
           <td class="<%= td_css %>"><%= client.email %></td>
           <td class="<%= td_css %>"><%= link_to 'Show', client %></td>
           <td class="<%= td_css %>"><%= link_to 'Edit', edit_client_path(client) %></td>
-          <td class="<%= td_css %>"><%= link_to 'Destroy', client, method: :delete, data: { confirm: 'Are you sure?' } %></td>
+          <td class="<%= td_css %>"><%= button_to 'Destroy', client, method: :delete, form: { data: { turbo_confirm: 'Are you sure?' }, class: 'inline' }, class: 'underline cursor-pointer' %></td>
         <% end %>
       <% end %>
     </tbody>

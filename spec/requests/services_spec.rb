@@ -11,8 +11,8 @@ RSpec.describe "Services", type: :request do
       subject
 
       expect(response).to render_template(:index)
-      expect(response.body).to include(first_service.name)
-      expect(response.body).to include(second_service.name)
+      expect(response.body).to include(ERB::Util.html_escape(first_service.name))
+      expect(response.body).to include(ERB::Util.html_escape(second_service.name))
     end
   end
 

@@ -34,6 +34,70 @@ RSpec.describe "Invoices", type: :request do
     end
   end
 
+  describe "get /invoices/:id with currency" do
+    it "shows amounts in yen using the converted rate" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_return(150.0)
+
+      get invoice_path(invoice, currency: "JPY")
+
+      expect(response.body).to include("Show in $")
+      expect(response.body).to include("Rate: 1 USD = 150¥")
+      expect(response.body).not_to include("$0.")
+    end
+
+    it "falls back to USD when the rate service is down" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_raise(CurrencyConverter::Error, "down")
+
+      get invoice_path(invoice, currency: "JPY")
+
+      expect(response.body).to include("Show in ¥")
+      expect(response.body).to include("Yen rate is unavailable right now")
+    end
+
+    it "shows the USD fallback banner when the rate feed is unreachable" do
+      allow_any_instance_of(Net::HTTP).to receive(:get).and_raise(SocketError, "down")
+
+      get invoice_path(invoice, currency: "JPY")
+
+      expect(response.body).to include("Yen rate is unavailable right now")
+      expect(response.body).to include("Show in ¥")
+      expect(response.body).not_to include("Rate: 1 USD")
+      expect(response.body).to match(/\$\d/)
+    end
+
+    it "converts price overrides and the total to yen" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_return(150.0)
+      priced = create(:service, name: "Priced work", price_cents: 8000)
+      invoice = create(:invoice, client: client, line_items: [build(:line_item, service: priced, quantity: 2, price_override_cents: 5000)])
+
+      get invoice_path(invoice, currency: "JPY")
+
+      # override 5000 cents -> 7500 yen per unit; 2 units -> 15000 yen subtotal and total
+      expect(response.body).to include("7500¥")
+      expect(response.body.scan("15000¥").size).to be >= 2
+    end
+
+    it "rounds each unit price to whole yen before multiplying by quantity" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_return(162.11)
+      priced = create(:service, name: "Rounding work", price_cents: 4000)
+      invoice = create(:invoice, client: client, line_items: [build(:line_item, service: priced, quantity: 40)])
+
+      get invoice_path(invoice, currency: "JPY")
+
+      # unit 6484.4 -> 6484 yen; subtotal and total are 6484 x 40 = 259360, not 259376
+      expect(response.body).to include("6484¥")
+      expect(response.body.scan("259360¥").size).to be >= 2
+      expect(response.body).not_to include("259376¥")
+    end
+
+    it "shows USD by default with a toggle to yen" do
+      get invoice_path(invoice)
+
+      expect(response.body).to include("Show in ¥")
+      expect(response.body).not_to include("Rate: 1 USD")
+    end
+  end
+
   describe "get /invoices/new" do
     subject { get new_invoice_path }
 

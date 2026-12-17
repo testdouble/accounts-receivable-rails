@@ -11,8 +11,8 @@ RSpec.describe "Products", type: :request do
       subject
 
       expect(response).to render_template(:index)
-      expect(response.body).to include(first_product.name)
-      expect(response.body).to include(second_product.name)
+      expect(response.body).to include(ERB::Util.html_escape(first_product.name))
+      expect(response.body).to include(ERB::Util.html_escape(second_product.name))
     end
   end
 

@@ -21,7 +21,7 @@
           <td class="<%= td_css %>"><%= invoice.note %></td>
           <td class="<%= td_css %> underline"><%= link_to 'Show', invoice %></td>
           <td class="<%= td_css %> underline"><%= link_to 'Edit', edit_invoice_path(invoice) %></td>
-          <td class="<%= td_css %> underline"><%= link_to 'Destroy', invoice, method: :delete, data: { confirm: 'Are you sure?' } %></td>
+          <td class="<%= td_css %> underline"><%= button_to 'Destroy', invoice, method: :delete, form: { data: { turbo_confirm: 'Are you sure?' }, class: 'inline' }, class: 'underline cursor-pointer' %></td>
         <% end %>
       <% end %>
     </tbody>
